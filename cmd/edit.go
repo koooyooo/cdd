@@ -4,12 +4,14 @@ Copyright © 2023 NAME HERE <EMAIL ADDRESS>
 package cmd
 
 import (
-	"github.com/spf13/cobra"
+	"fmt"
 	"log"
 	"os"
 	"os/exec"
-	"path/filepath"
 	"runtime"
+
+	"github.com/koooyooo/cdd/common"
+	"github.com/spf13/cobra"
 )
 
 // editCmd represents the edit command
@@ -19,20 +21,10 @@ var editCmd = &cobra.Command{
 	Long:    ``,
 	Example: `$ cdd edit`,
 	Run: func(cmd *cobra.Command, args []string) {
-		hd, err := os.UserHomeDir()
+		c, err := editCommand(runtime.GOOS)
 		if err != nil {
 			log.Fatal(err)
 		}
-		var cName, cArgs string
-		switch runtime.GOOS {
-		case "darwin", "linux", "freebsd":
-			cName = "vim"
-			cArgs = filepath.Join(hd, ".cdd.yaml")
-		case "windows":
-			cName = "cmd"
-			cArgs = "/c start notepad.exe .cdd.yaml"
-		}
-		c := exec.Command(cName, cArgs) // mac can also use 'open'
 		c.Stdin = os.Stdin
 		c.Stdout = os.Stdout
 		c.Stderr = os.Stderr
@@ -40,6 +32,21 @@ var editCmd = &cobra.Command{
 			log.Fatal(err)
 		}
 	},
+}
+
+func editCommand(goos string) (*exec.Cmd, error) {
+	path, err := common.CDDPath()
+	if err != nil {
+		return nil, err
+	}
+	switch goos {
+	case "darwin", "linux", "freebsd":
+		return exec.Command("vim", path), nil
+	case "windows":
+		return exec.Command("notepad.exe", path), nil
+	default:
+		return nil, fmt.Errorf("unsupported os: %s", goos)
+	}
 }
 
 func init() {
