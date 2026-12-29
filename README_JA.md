@@ -115,6 +115,7 @@ $ cdd add /Users/me/Downloads           # alias = Downloads
 $ cdd add . -a work                     # カレントディレクトリを明示 alias で
 $ cdd add dls /Users/me/Downloads
 $ cdd add docs '${HOME}/Documents'      # ${HOME} はクォートしてシェル展開を防ぐ
+$ cdd add api '${WORKSPACE}/api'       # 移動のたびに現在の WORKSPACE を使う
 ```
 
 #### `remove` / `rm`
@@ -154,4 +155,6 @@ $ cdd edit
   dir: ${HOME}/Documents
 ```
 
-`dir` には絶対パスを指定します。例外として `${HOME}` からの相対パスも使えます。その他の環境変数は展開されません。
+`dir` には展開後に絶対パスになる値を指定します。`${WORKSPACE}/$TEAM/api` のように、パスの途中でも `$NAME` や `${NAME}` を使えます。`$` 自体を表すには `$$` を、ホームディレクトリからの相対パスには `~/` を使います。
+
+環境変数をあらかじめ `export` し、`cdd add` ではパスをシングルクォートで囲んでください。変数名のまま保存され、移動のたびにその時点の値が使われます。変数が未設定または空の場合は、意図しないディレクトリへの移動を防ぐためエラーになります。
