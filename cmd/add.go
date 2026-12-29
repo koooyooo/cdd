@@ -5,7 +5,6 @@ package cmd
 
 import (
 	"fmt"
-	"log"
 	"path/filepath"
 
 	"github.com/koooyooo/cdd/common"
@@ -26,23 +25,19 @@ var addCmd = &cobra.Command{
 $ cdd add . -a work                    # alias from --alias
 $ cdd add github ${HOME}/github        # explicit name + path
 $ cdd add github '${HOME}/github'      # deny shell expansion of ${HOME}`,
-	Run: func(cmd *cobra.Command, args []string) {
+	RunE: func(_ *cobra.Command, args []string) error {
 		name, dir, err := resolveAddArgs(args, addAliasFlag)
 		if err != nil {
-			fmt.Println(err.Error())
-			fmt.Println(cmd.UsageString())
-			return
+			return err
 		}
 		dir, err = common.Replace4Store(dir)
 		if err != nil {
-			log.Fatal(err)
+			return err
 		}
-		if err := repo.Instance().Add(&model.Alias{
+		return repo.Instance().Add(&model.Alias{
 			Name: name,
 			Dir:  dir,
-		}); err != nil {
-			log.Fatal(err)
-		}
+		})
 	},
 }
 

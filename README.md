@@ -115,6 +115,7 @@ $ cdd add /Users/me/Downloads           # alias = Downloads
 $ cdd add . -a work                     # current directory with explicit alias
 $ cdd add dls /Users/me/Downloads
 $ cdd add docs '${HOME}/Documents'      # quote ${HOME} to prevent shell expansion
+$ cdd add api '${WORKSPACE}/api'       # use the current WORKSPACE on each jump
 ```
 
 #### `remove` / `rm`
@@ -154,4 +155,6 @@ Aliases are stored in `${HOME}/.cdd.yaml`. You can edit this file directly.
   dir: ${HOME}/Documents
 ```
 
-`dir` should be an absolute path. As an exception, paths relative to `${HOME}` are also accepted. Other environment variables are not expanded.
+`dir` should resolve to an absolute path. You can use `$NAME` or `${NAME}` anywhere in the path, for example `${WORKSPACE}/$TEAM/api`. Use `$$` for a literal dollar sign and `~/` for a path under your home directory.
+
+Use single quotes with `cdd add` to save the variable names. Set and export the variables before adding the alias. Each jump reads their current values. If a variable is unset or empty, cdd reports an error to avoid jumping to the wrong directory.

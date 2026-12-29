@@ -10,6 +10,14 @@ import (
 )
 
 func TestResolveAddArgs(t *testing.T) {
+	t.Run("derive name from expanded path but keep the variable", func(t *testing.T) {
+		t.Setenv("CDD_WORKSPACE", "/tmp/my project")
+		name, dir, err := resolveAddArgs([]string{"$CDD_WORKSPACE"}, "")
+		require.NoError(t, err)
+		assert.Equal(t, "my project", name)
+		assert.Equal(t, "$CDD_WORKSPACE", dir)
+	})
+
 	t.Run("two args explicit name", func(t *testing.T) {
 		name, dir, err := resolveAddArgs([]string{"github", "/tmp/github"}, "")
 		require.NoError(t, err)
